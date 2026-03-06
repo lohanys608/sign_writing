@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignWriting | Aprenda e Jogue</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ========== ESTILOS GLOBAIS E INTRODUÇÃO ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #a0d0ff, #6eb5ff, #3d9eff);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Container principal (introdução + jogo) */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 60px 20px 60px 20px;
+            padding: 40px;
+            border: 4px solid white;
+            box-shadow: 25px 25px 0 #0277bd, 30px 30px 0 #ffb74d;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            text-align: center;
+            color: #003f5f;
+            text-shadow: 4px 4px 0 #ffb74d, 8px 8px 0 white;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            word-break: break-word;
+        }
+
+        /* Seção de introdução (imagem + texto) */
+        .principal {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+        }
+
+        .imagem-lado {
+            flex: 1 1 300px;
+            max-width: 350px;
+            text-align: center;
+        }
+
+        .imagem-lado img {
+            width: 100%;
+            border-radius: 50px 15px 50px 15px;
+            border: 6px solid white;
+            box-shadow: 15px 15px 0 #ffb74d, 20px 20px 0 #0288d1;
+            transition: transform 0.2s;
+        }
+
+        .imagem-lado img:hover {
+            transform: scale(1.02);
+        }
+
+        .info-lado {
+            flex: 2 1 400px;
+            background: #e1f5fe;
+            border-radius: 80px 20px 80px 20px;
+            padding: 40px;
+            border: 4px solid white;
+            box-shadow: inset 0 0 0 5px #4fc3f7, 15px 15px 0 #0277bd;
+            color: #01579b;
+            font-size: 1.4rem;
+            line-height: 2rem;
+        }
+
+        .info-lado p {
+            margin-bottom: 20px;
+        }
+
+        .info-lado strong {
+            color: #003f5f;
+            background: #ffb74d;
+            padding: 2px 8px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .citacao {
+            font-style: italic;
+            font-size: 1.6rem;
+            text-align: center;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 15px;
+            border-radius: 50px;
+        }
+
+        /* ========== ESTILOS DO JOGO ========== */
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-top: 40px;
+            position: relative; /* para posicionar a tela de game over */
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            background: #fff9c4;
+            border-radius: 40px 15px 40px 15px;
+            padding: 10px 20px;
+            border: 3px solid white;
+            box-shadow: 5px 5px 0 #0277bd, 8px 8px 0 #ffb74d;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #003f5f;
+            background: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+            border: 2px solid #ffb74d;
+            box-shadow: 3px 3px 0 #0288d1;
+        }
+
+        .game-title {
+            font-size: 1.6rem;
+            color: #003f5f;
+            text-shadow: 2px 2px 0 #ffb74d;
+            margin: 0;
+        }
+
+        .lives {
+            font-size: 1.8rem;
+            color: #d32f2f;
+            background: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+            border: 2px solid #ffb74d;
+            box-shadow: 3px 3px 0 #0288d1;
+        }
+
+        .hand-score-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .hand-area {
+            background: #e1f5fe;
+            border-radius: 60px 15px 60px 15px;
+            padding: 20px;
+            border: 3px solid white;
+            box-shadow: inset 0 0 0 4px #4fc3f7, 8px 8px 0 #0277bd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+        }
+
+        #hand-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        #hand-icon {
+            font-size: 5rem;
+            color: #003f5f;
+        }
+
+        .score-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            background: #ffb74d;
+            color: #003f5f;
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 2px solid white;
+            box-shadow: 4px 4px 0 #0277bd;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .restart-btn-small {
+            background: white;
+            border: 2px solid #ffb74d;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            color: #0277bd;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #0277bd;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .restart-btn-small:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #0277bd;
+        }
+
+        /* Botão Começar Jogo */
+        .start-btn-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0 10px;
+        }
+
+        .start-btn {
+            background: #4caf50;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 80px;
+            box-shadow: 8px 8px 0 #1b5e20;
+            cursor: pointer;
+            border: 3px solid #ffb74d;
+            transition: 0.1s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .start-btn:hover {
+            transform: translate(4px, 4px);
+            box-shadow: 4px 4px 0 #1b5e20;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .grid-item {
+            background: white;
+            border: 4px solid #4fc3f7;
+            border-radius: 20px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 5px 5px 0 #0288d1;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            padding: 5px;
+        }
+
+        .grid-item:hover {
+            transform: scale(1.03);
+            border-color: #ffb74d;
+            box-shadow: 3px 3px 0 #ffb74d;
+        }
+
+        .grid-item.correct-highlight {
+            border-color: #4caf50;
+            background: #e8f5e9;
+            box-shadow: 5px 5px 0 #2e7d32;
+        }
+
+        .grid-item.wrong-highlight {
+            border-color: #f44336;
+            background: #ffebee;
+            box-shadow: 5px 5px 0 #b71c1c;
+        }
+
+        .grid-item.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .grid-item img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .feedback {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            min-height: 50px;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.8);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffb74d;
+            border-radius: 60px 15px 60px 15px;
+            padding: 30px;
+            border: 4px solid white;
+            box-shadow: 10px 10px 0 #0277bd;
+            text-align: center;
+            z-index: 10;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .game-over h2 {
+            font-size: 2.5rem;
+            color: #003f5f;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background: white;
+            color: #003f5f;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 80px;
+            box-shadow: 6px 6px 0 #0277bd;
+            cursor: pointer;
+            border: 2px solid #ffb74d;
+        }
+
+        .restart-btn:hover {
+            transform: translate(4px, 4px);
+            box-shadow: 2px 2px 0 #0277bd;
+        }
+
+        footer {
+            text-align: center;
+            color: #003f5f;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-top: 40px;
+        }
+
+        /* Responsividade */
+        @media (max-width: 700px) {
+            h1 { font-size: 2.5rem; }
+            .info-lado { font-size: 1.2rem; padding: 25px; }
+            .game-title { font-size: 1.4rem; }
+            .timer, .lives { font-size: 1.2rem; }
+            .hand-area { max-width: 250px; height: 180px; }
+            .grid-container { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+            .feedback { font-size: 1.5rem; }
+            .game-over h2 { font-size: 2rem; }
+            .restart-btn { font-size: 1.5rem; padding: 10px 20px; }
+            .start-btn { font-size: 1.5rem; padding: 12px 30px; }
+        }
+
+        @media (max-width: 500px) {
+            .hand-score-wrapper { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- INTRODUÇÃO -->
+        <h1>Vamos Aprender o SignWriting</h1>
+        <div class="principal">
+            <div class="imagem-lado">
+                <img src="imagens/valerie.sutton.webp" alt="Valéria Sutton" onerror="this.onerror=null; this.src='https://via.placeholder.com/350x400?text=Valeria+Sutton';">
+                <p style="font-size: 1.8rem; font-weight: bold; color: #003f5f; margin-top: 15px;">Valéria Sutton</p>
+            </div>
+            <div class="info-lado">
+                <p><strong>Quem é Valéria Sutton?</strong></p>
+                <p>Valéria Sutton é a criadora do <strong>SignWriting</strong>, um sistema inovador de escrita para línguas de sinais. Assim como a escrita alfabética registra a fala, o SignWriting registra os movimentos das mãos, expressões faciais e corporais dos sinais.</p>
+                <p>Com ele, é possível escrever qualquer língua de sinais do mundo, facilitando o aprendizado e a preservação cultural.</p>
+                <div class="citacao">
+                    <i class="fas fa-quote-left"></i> A escrita de sinais é traço, movimento e emoção. <i class="fas fa-quote-right"></i>
+                </div>
+                <p><i class="fas fa-gamepad"></i> <strong>Agora é sua vez! Teste seus conhecimentos no jogo abaixo.</strong></p>
+            </div>
+        </div>
+
+        <!-- BOTÃO COMEÇAR JOGO (visível apenas antes de iniciar) -->
+        <div class="start-btn-wrapper" id="startBtnWrapper">
+            <button class="start-btn" id="startGameBtn"><i class="fas fa-play"></i> COMEÇAR JOGO</button>
+        </div>
+
+        <!-- JOGO (inicia oculto? Não, fica visível mas desabilitado até o start) -->
+        <div id="game-container" class="game-container">
+            <!-- Cabeçalho do jogo -->
+            <div class="game-header">
+                <div class="timer"><i class="fas fa-hourglass-half"></i> <span id="timer">15</span>s</div>
+                <h2 class="game-title">ORIENTAÇÃO DE MÃO</h2>
+                <div class="lives" id="lives">
+                    <i class="fas fa-heart"></i><i class="fas fa-heart"></i><i class="fas fa-heart"></i>
+                </div>
+            </div>
+
+            <!-- Área da mão e placar com botão reiniciar -->
+            <div class="hand-score-wrapper">
+                <div class="hand-area" id="hand-area">
+                    <img id="hand-image" src="" alt="Mão" style="display: none;">
+                    <i class="fas fa-hand-peace" id="hand-icon"></i>
+                </div>
+                <div class="score-area">
+                    <div class="score">Acertos: <span id="score">0</span></div>
+                    <button class="restart-btn-small" id="restart-game-btn" title="Reiniciar jogo">
+                        <i class="fas fa-redo-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grade de respostas (10 opções) -->
+            <div class="grid-container" id="grid-container"></div>
+
+            <!-- Feedback de acerto/erro -->
+            <div class="feedback" id="feedback">👋 Clique em COMEÇAR JOGO para iniciar!</div>
+
+            <!-- Tela de fim de jogo -->
+            <div class="game-over" id="game-over">
+                <h2>FIM DE JOGO</h2>
+                <button class="restart-btn" id="restart-btn">JOGAR NOVAMENTE</button>
+            </div>
+        </div>
+
+        <footer>
+            🌊 inspirado no trabalho de Valéria Sutton e na obra "Escrita de Sinais sem Mistérios" (Barreto) 🌊
+        </footer>
+    </div>
+
+    <!-- ========== SCRIPT DO JOGO ========== -->
+    <script>
+        // ==================== CONFIGURAÇÃO FÁCIL DE EDITAR ====================
+        // Coloque suas imagens na pasta "imagens/" e ajuste os nomes abaixo.
+        const items = [
+            { mao: "imagens/cf1.png", simbolo: "imagens/cf11.png" },
+            { mao: "imagens/cf2.png", simbolo: "imagens/cf22.png" },
+            { mao: "imagens/cf3.png", simbolo: "imagens/cf33.png" },
+            { mao: "imagens/cf4.png", simbolo: "imagens/cf44.png" },
+            { mao: "imagens/cf5.png", simbolo: "imagens/cf55.png" },
+            { mao: "imagens/cf6.png", simbolo: "imagens/cf66.png" },
+            { mao: "imagens/cf7.png", simbolo: "imagens/cf77.png" },
+            { mao: "imagens/cf8.png", simbolo: "imagens/cf88.png" },
+            { mao: "imagens/cf9.png", simbolo: "imagens/cf99.png" },
+            { mao: "imagens/cf10.png", simbolo: "imagens/cf1010.png" }
+            // Adicione mais itens conforme necessário
+        ];
+
+        // ==================== FIM DA CONFIGURAÇÃO ====================
+
+        // Estado do jogo
+        let lives = 3;
+        let score = 0;
+        let currentItem = null;
+        let options = [];
+        let timerInterval = null;
+        let timeLeft = 15;
+        let roundActive = true; // só é usado quando jogo rodando
+        let timeoutNextRound = null;
+        let gameStarted = false; // controle se o jogo já foi iniciado
+
+        // Elementos DOM
+        const handImage = document.getElementById('hand-image');
+        const gridContainer = document.getElementById('grid-container');
+        const feedbackDiv = document.getElementById('feedback');
+        const livesDiv = document.getElementById('lives');
+        const scoreSpan = document.getElementById('score');
+        const timerSpan = document.getElementById('timer');
+        const gameOverDiv = document.getElementById('game-over');
+        const restartBtn = document.getElementById('restart-btn');
+        const restartHeaderBtn = document.getElementById('restart-game-btn');
+        const handIcon = document.getElementById('hand-icon');
+        const startBtn = document.getElementById('startGameBtn');
+        const startWrapper = document.getElementById('startBtnWrapper');
+
+        // Função para mostrar a mão atual (ou placeholder)
+        function displayHand() {
+            if (currentItem && currentItem.mao) {
+                handImage.src = currentItem.mao;
+                handImage.style.display = 'block';
+                handIcon.style.display = 'none';
+            } else {
+                handImage.style.display = 'none';
+                handIcon.style.display = 'block';
+            }
+        }
+
+        // Função para tocar beep (simples)
+        function playBeep(type) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.type = 'sine';
+                oscillator.frequency.value = type === 'correct' ? 800 : 300;
+                gainNode.gain.value = 0.2;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.2);
+            } catch (e) { /* ignora */ }
+        }
+
+        // Atualiza exibição das vidas
+        function updateLives() {
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                html += i < lives ? '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>';
+            }
+            livesDiv.innerHTML = html;
+        }
+
+        // Para o timer
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Inicia o timer (apenas se o jogo estiver ativo)
+        function startTimer() {
+            if (!gameStarted) return;
+            timeLeft = 15;
+            timerSpan.textContent = timeLeft;
+            stopTimer();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerSpan.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    if (roundActive && lives > 0 && gameStarted) {
+                        handleWrong("⏰ Tempo esgotado!");
+                    }
+                }
+            }, 1000);
+        }
+
+        // Função chamada quando erra
+        function handleWrong(message = "ERROU!") {
+            if (!roundActive || !gameStarted) return;
+            roundActive = false;
+            stopTimer();
+            playBeep('wrong');
+            lives--;
+            updateLives();
+            feedbackDiv.textContent = message;
+            document.querySelectorAll('.grid-item').forEach(item => item.classList.add('disabled'));
+
+            if (lives <= 0) {
+                gameOverDiv.style.display = 'block';
+                gridContainer.innerHTML = '';
+                feedbackDiv.textContent = '💔 Suas vidas acabaram!';
+                return;
+            }
+
+            if (timeoutNextRound) clearTimeout(timeoutNextRound);
+            timeoutNextRound = setTimeout(() => {
+                newRound();
+            }, 1000);
+        }
+
+        // Função chamada quando acerta
+        function handleCorrect(selectedElement) {
+            if (!roundActive || !gameStarted) return;
+            roundActive = false;
+            stopTimer();
+            playBeep('correct');
+            score++;
+            scoreSpan.textContent = score;
+            feedbackDiv.textContent = "✅ CORRETO!";
+            selectedElement.classList.add('correct-highlight');
+            document.querySelectorAll('.grid-item').forEach(item => item.classList.add('disabled'));
+
+            if (timeoutNextRound) clearTimeout(timeoutNextRound);
+            timeoutNextRound = setTimeout(() => {
+                newRound();
+            }, 1000);
+        }
+
+        // Embaralha array
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // Renderiza a grade com as opções (sempre 10 itens)
+        function renderGrid() {
+            gridContainer.innerHTML = '';
+            options.forEach((simboloPath, index) => {
+                const square = document.createElement('div');
+                square.className = 'grid-item';
+                square.dataset.symbol = simboloPath;
+                square.dataset.index = index;
+                const img = document.createElement('img');
+                img.src = simboloPath;
+                img.alt = 'símbolo';
+                img.onerror = () => { img.src = 'https://via.placeholder.com/100?text=?'; }; // fallback
+                square.appendChild(img);
+                square.addEventListener('click', onSquareClick);
+                gridContainer.appendChild(square);
+            });
+        }
+
+        // Clique nos quadrados
+        function onSquareClick(event) {
+            if (!roundActive || !gameStarted) return;
+            const square = event.currentTarget;
+            const selectedSymbol = square.dataset.symbol;
+
+            if (selectedSymbol === currentItem.simbolo) {
+                handleCorrect(square);
+            } else {
+                square.classList.add('wrong-highlight');
+                handleWrong("❌ ERROU!");
+            }
+        }
+
+        // Inicia uma nova rodada (apenas se jogo iniciado e com vidas)
+        function newRound() {
+            if (!gameStarted) return;
+            stopTimer();
+            if (timeoutNextRound) clearTimeout(timeoutNextRound);
+            timeoutNextRound = null;
+
+            if (lives <= 0) {
+                gameOverDiv.style.display = 'block';
+                gridContainer.innerHTML = '';
+                feedbackDiv.textContent = '';
+                return;
+            }
+
+            gameOverDiv.style.display = 'none';
+            roundActive = true;
+            feedbackDiv.textContent = '';
+
+            if (items.length === 0) {
+                alert("Nenhum item configurado! Adicione itens no array 'items'.");
+                return;
+            }
+
+            // Escolhe um item aleatório
+            const randomIndex = Math.floor(Math.random() * items.length);
+            currentItem = items[randomIndex];
+
+            // Exibe a mão
+            displayHand();
+
+            // Prepara as opções: símbolo correto + 9 outros (podem repetir se necessário)
+            const otherSymbols = items
+                .map(item => item.simbolo)
+                .filter(simbolo => simbolo !== currentItem.simbolo);
+
+            // Embaralha e garante 9 opções
+            let candidateOthers = shuffleArray(otherSymbols);
+            while (candidateOthers.length < 9) {
+                candidateOthers = candidateOthers.concat(otherSymbols);
+            }
+            const selectedOthers = candidateOthers.slice(0, 9);
+
+            options = [currentItem.simbolo, ...selectedOthers];
+            options = shuffleArray(options);
+
+            renderGrid();
+            startTimer();
+        }
+
+        // Reinicia o jogo (também usado para começar)
+        function restartGame() {
+            // Para tudo que estiver pendente
+            stopTimer();
+            if (timeoutNextRound) clearTimeout(timeoutNextRound);
+            timeoutNextRound = null;
+
+            // Resetar variáveis
+            lives = 3;
+            score = 0;
+            scoreSpan.textContent = score;
+            updateLives();
+            gameOverDiv.style.display = 'none';
+            gameStarted = true; // marca como iniciado
+            roundActive = true;
+
+            // Esconde o botão começar (já que o jogo vai rodar)
+            startWrapper.style.display = 'none';
+
+            // Limpa feedback e inicia primeira rodada
+            feedbackDiv.textContent = '';
+            newRound();
+        }
+
+        // Função para exibir estado inicial (antes do start)
+        function initialDisplay() {
+            gameStarted = false;
+            roundActive = false;
+            stopTimer();
+            if (timeoutNextRound) clearTimeout(timeoutNextRound);
+            timeoutNextRound = null;
+
+            // Mostra vidas cheias, placar zerado
+            lives = 3;
+            score = 0;
+            scoreSpan.textContent = score;
+            updateLives();
+            gameOverDiv.style.display = 'none';
+            timerSpan.textContent = '15';
+            handImage.style.display = 'none';
+            handIcon.style.display = 'block';
+            gridContainer.innerHTML = ''; // grade vazia
+            feedbackDiv.textContent = '👋 Clique em COMEÇAR JOGO para iniciar!';
+            startWrapper.style.display = 'flex'; // garante que o botão apareça
+        }
+
+        // Event listeners para reiniciar (funcionam mesmo se jogo não iniciado)
+        restartBtn.addEventListener('click', () => {
+            if (!gameStarted) {
+                // Se não iniciado, ao clicar em reiniciar, inicia o jogo
+                restartGame();
+            } else {
+                restartGame();
+            }
+        });
+
+        restartHeaderBtn.addEventListener('click', () => {
+            if (!gameStarted) {
+                restartGame();
+            } else {
+                restartGame();
+            }
+        });
+
+        // Botão começar jogo
+        startBtn.addEventListener('click', restartGame);
+
+        // Inicia a página com o estado inicial (jogo não iniciado, apenas exibindo placeholder)
+        window.addEventListener('load', () => {
+            initialDisplay();
+        });
+    </script>
+</body>
+</html>
